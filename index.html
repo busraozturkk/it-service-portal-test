@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IntraOps — Internal Portal (Demo)</title>
+
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#0f172a;
+      --panel2:#101c35;
+      --card:#0f1a34;
+      --text:#e9efff;
+      --muted:#9fb0d1;
+      --border:rgba(255,255,255,.10);
+      --accent:#6ea8ff;
+      --good:#3ddc97;
+      --warn:#ffcf5a;
+      --bad:#ff6b6b;
+      --shadow: 0 14px 42px rgba(0,0,0,.35);
+      --r:14px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+    [data-theme="light"]{
+      --bg:#f6f7fb;
+      --panel:#ffffff;
+      --panel2:#fbfcff;
+      --card:#ffffff;
+      --text:#0b1020;
+      --muted:#4c5b7a;
+      --border:rgba(11,16,32,.12);
+      --shadow: 0 14px 42px rgba(11,16,32,.14);
+      --accent:#246bff;
+    }
+
+    *{ box-sizing:border-box; }
+    html, body { height:100%; }
+    body{
+      margin:0;
+      font-family: var(--font);
+      background:
+        radial-gradient(1200px 720px at 18% -12%, rgba(110,168,255,.22), transparent 60%),
+        radial-gradient(1000px 600px at 92% 0%, rgba(61,220,151,.16), transparent 55%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    /* Layout */
+    .app{
+      display:grid;
+      grid-template-columns: 292px 1fr;
+      grid-template-rows: 58px 1fr;
+      height:100vh;
+    }
+
+    .topbar{
+      grid-column: 1 / -1;
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 10px 14px;
+      position: sticky; top:0; z-index: 40;
+      backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--panel) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-weight: 800; letter-spacing:.2px;
+    }
+    .logo{
+      width:34px; height:34px; border-radius:12px;
+      background: linear-gradient(135deg, rgba(110,168,255,.95), rgba(61,220,151,.85));
+      box-shadow: var(--shadow);
+    }
+    .env{
+      font-size:12px;
+      color: var(--muted);
+      padding: 4px 10px;
+      border:1px solid var(--border);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--panel2) 82%, transparent);
+    }
+
+    .top-actions{ display:flex; align-items:center; gap:10px; }
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border:1px solid var(--border);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--panel2) 84%, transparent);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .btn{
+      cursor:pointer;
+      border:1px solid var(--border);
+      background: color-mix(in srgb, var(--panel2) 84%, transparent);
+      color: var(--text);
+      padding:9px 11px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.12);
+      transition: transform .08s ease, border-color .2s ease;
+      user-select:none;
+      font-size: 13px;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+    }
+    .btn.primary{
+      border-color: color-mix(in srgb, var(--accent) 70%, var(--border));
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--good) 35%, transparent));
+    }
+
+    .sidebar{
+      grid-row: 2;
+      padding: 12px;
+      border-right: 1px solid var(--border);
+      background: color-mix(in srgb, var(--panel) 86%, transparent);
+      overflow:auto;
+    }
+
+    .section-title{
+      margin: 14px 8px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+
+    .nav{ display:grid; gap:6px; padding: 0 6px; }
+    .nav a{
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border:1px solid transparent;
+      color: var(--text);
+      text-decoration:none;
+      background: transparent;
+    }
+    .nav a:hover{
+      border-color: var(--border);
+      background: color-mix(in srgb, var(--panel2) 78%, transparent);
+    }
+    .nav a.active{
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+      background: color-mix(in srgb, var(--accent) 16%, var(--panel2));
+    }
+    .badge{
+      font-size: 12px;
+      color: var(--text);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background: color-mix(in srgb, var(--panel2) 82%, transparent);
+    }
+
+    .main{
+      grid-row:2;
+      overflow:auto;
+      padding: 16px;
+    }
+    .wrap{ max-width: 1240px; margin: 0 auto; padding-bottom: 120px; } /* bottom padding so help overlay never blocks content */
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 14px;
+    }
+
+    .card{
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      background: color-mix(in srgb, var(--card) 88%, transparent);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card.pad{ padding: 14px; }
+
+    .hero{
+      padding: 14px;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 18%, transparent), color-mix(in srgb, var(--good) 12%, transparent));
+    }
+    .hero h1{ margin:0 0 6px; font-size: 20px; }
+    .hero p{ margin:0; color: var(--muted); line-height: 1.35; }
+
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top: 12px; }
+    .search{
+      flex:1;
+      min-width: 260px;
+      display:flex; align-items:center; gap:10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--panel2) 82%, transparent);
+    }
+    .search input{
+      width: 100%;
+      background: transparent;
+      border: 0;
+      outline: none;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .kpis{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .kpi{
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--panel2) 82%, transparent);
+    }
+    .kpi .num{ font-size: 18px; font-weight: 850; }
+    .kpi .lbl{ font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    table{ width:100%; border-collapse:separate; border-spacing:0; }
+    th, td{ padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+    th{
+      text-align:left;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .10em;
+    }
+    tr:hover td{ background: color-mix(in srgb, var(--panel2) 70%, transparent); }
+
+    .status{
+      display:inline-flex; align-items:center; gap:8px;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--panel2) 82%, transparent);
+    }
+    .dot{ width:8px; height:8px; border-radius:50%; background: var(--warn); }
+    .dot.good{ background: var(--good); }
+    .dot.bad{ background: var(--bad); }
+
+    /* Drawer */
+    .drawer{
+      position: fixed;
+      top: 58px;
+      right: -420px;
+      width: 420px;
+      height: calc(100vh - 58px);
+      background: color-mix(in srgb, var(--panel) 96%, transparent);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      z-index: 60;
+      transition: right .18s ease;
+      display:flex; flex-direction:column;
+    }
+    .drawer.open{ right: 0; }
+    .drawer header{
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border);
+      display:flex; justify-content:space-between; align-items:center;
+      background: color-mix(in srgb, var(--panel2) 88%, transparent);
+    }
+    .drawer .body{ padding: 12px; overflow:auto; }
+    .field{ display:grid; gap:6px; margin-bottom: 10px; }
+    .field label{ font-size: 12px; color: var(--muted); }
+    .field input, .field select, .field textarea{
+      width: 100%;
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--panel2) 82%, transparent);
+      color: var(--text);
+      outline:none;
+    }
+    textarea{ min-height: 88px; resize: vertical; }
+
+    /* Modal */
+    .modal{
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 70;
+    }
+    .modal.open{ display:flex; }
+    .modal .panel{
+      width: min(860px, 100%);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .modal .panel header{
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--panel2) 88%, transparent);
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .modal .panel .body{ padding: 14px; }
+    .two{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Toast */
+    .toast{
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 80;
+      display:none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--panel) 92%, transparent);
+      box-shadow: var(--shadow);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .toast.show{ display:block; }
+
+    /* Responsive */
+    @media (max-width: 1020px){
+      .app{ grid-template-columns: 1fr; }
+      .sidebar{ display:none; }
+      .grid{ grid-template-columns: 1fr; }
+      .kpis{ grid-template-columns: 1fr; }
+      .drawer{ width: min(420px, 100%); }
+      .two{ grid-template-columns: 1fr; }
+    }
+
+    /* Make sure the agent can float above content (but below modals if needed).
+       If the agent itself uses a higher z-index internally, it’ll win anyway. */
+    chat-bot{ position: relative; z-index: 50; }
+  </style>
+</head>
+
+<body data-theme="dark">
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          IntraOps
+          <span class="env">Internal</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span class="chip">👤 Signed in: <strong style="color:var(--text)">Büşra</strong></span>
+        <span class="chip">🏢 Workspace: <strong style="color:var(--text)">Engineering</strong></span>
+        <button class="btn" id="themeBtn">🌗 Theme</button>
+        <button class="btn primary" id="openDrawerBtn">+ Create Request</button>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="section-title">Modules</div>
+      <nav class="nav" id="nav">
+        <a href="#" class="active" data-view="ops">Operations <span class="badge">Live</span></a>
+        <a href="#" data-view="finance">Finance <span class="badge">3</span></a>
+        <a href="#" data-view="crm">CRM <span class="badge">12</span></a>
+        <a href="#" data-view="hr">HR <span class="badge">2</span></a>
+        <a href="#" data-view="inventory">Inventory <span class="badge">7</span></a>
+        <a href="#" data-view="settings">Settings <span class="badge">!</span></a>
+      </nav>
+
+      <div class="section-title">Quick actions</div>
+      <div style="display:grid; gap:10px; padding: 0 6px 8px;">
+        <button class="btn" id="qaVpn">VPN / SSO issue</button>
+        <button class="btn" id="qaLaptop">Laptop request</button>
+        <button class="btn" id="qaAccess">Access to repo/tool</button>
+      </div>
+
+      <div class="section-title">Tip</div>
+      <div style="padding: 0 8px 8px; color:var(--muted); font-size: 13px; line-height:1.35;">
+        This page is intentionally “ERP-ish”: tables, drawers, modals, scrolling content.
+        The Help Agent sits in the bottom-right like it would inside a real internal system.
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="wrap">
+        <section class="card hero">
+          <h1>Operations Console</h1>
+          <p>Track deployments, service incidents, and access requests — and use the embedded Help Agent for “what is this” + “how do I” guidance.</p>
+
+          <div class="row">
+            <div class="search">
+              🔎 <input id="searchInput" placeholder="Search incidents, services, requests (e.g. 'billing', 'SSO', 'timeout')..." />
+            </div>
+            <button class="btn" id="openHelpHintBtn">Help info</button>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi">
+              <div class="num" id="kpiIncidents">2</div>
+              <div class="lbl">Open incidents</div>
+            </div>
+            <div class="kpi">
+              <div class="num" id="kpiDeploys">14</div>
+              <div class="lbl">Deploys today</div>
+            </div>
+            <div class="kpi">
+              <div class="num" id="kpiSla">98.4%</div>
+              <div class="lbl">SLA compliance</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="grid" style="margin-top: 14px;">
+          <section class="card" style="padding:0;">
+            <div style="padding: 12px 14px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-weight:850;">Incidents & Requests</div>
+                <div style="color:var(--muted); font-size: 13px;">Click a row to open details (modal). Perfect for overlay/z-index testing.</div>
+              </div>
+              <span class="badge">Table view</span>
+            </div>
+
+            <table id="table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Type</th>
+                  <th>Summary</th>
+                  <th>Service</th>
+                  <th>Status</th>
+                  <th>Owner</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </section>
+
+          <aside class="card pad">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <div>
+                <div style="font-weight:850;">Release health</div>
+                <div style="color:var(--muted); font-size: 13px;">Mock metrics that feel like a real internal dashboard.</div>
+              </div>
+              <span class="badge">Realtime-ish</span>
+            </div>
+
+            <div style="margin-top:12px; display:grid; gap:10px;">
+              <div class="card pad" style="background: color-mix(in srgb, var(--panel2) 82%, transparent);">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div style="font-weight:800;">API Gateway</div>
+                  <span class="status"><span class="dot good"></span> Healthy</span>
+                </div>
+                <div style="margin-top:8px; color:var(--muted); font-size: 13px;">
+                  P95 latency: <strong style="color:var(--text)">182ms</strong> • Error rate: <strong style="color:var(--text)">0.12%</strong>
+                </div>
+              </div>
+
+              <div class="card pad" style="background: color-mix(in srgb, var(--panel2) 82%, transparent);">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div style="font-weight:800;">Billing Worker</div>
+                  <span class="status"><span class="dot"></span> Degraded</span>
+                </div>
+                <div style="margin-top:8px; color:var(--muted); font-size: 13px;">
+                  Queue depth: <strong style="color:var(--text)">1,204</strong> • Retry spike detected.
+                </div>
+              </div>
+
+              <div class="card pad" style="background: color-mix(in srgb, var(--panel2) 82%, transparent);">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div style="font-weight:800;">SSO</div>
+                  <span class="status"><span class="dot good"></span> Healthy</span>
+                </div>
+                <div style="margin-top:8px; color:var(--muted); font-size: 13px;">
+                  Auth success: <strong style="color:var(--text)">99.7%</strong> • Region: <strong style="color:var(--text)">EU</strong>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px; color:var(--muted); font-size: 12px; line-height:1.35;">
+              Note: This demo intentionally includes drawers + modals + sticky topbar to mimic real internal UI complexity.
+              Your Help Agent should remain usable in the bottom-right.
+            </div>
+          </aside>
+        </div>
+
+        <section class="card pad" style="margin-top: 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:850;">Change Request Form (scroll test)</div>
+              <div style="color:var(--muted); font-size: 13px;">Long form area to test page scrolling + agent overlay.</div>
+            </div>
+            <button class="btn" id="submitFakeBtn">Submit</button>
+          </div>
+
+          <div class="two" style="margin-top: 12px;">
+            <div class="field">
+              <label>Change title</label>
+              <input id="chgTitle" placeholder="e.g. Increase API rate limit for partner X" />
+            </div>
+            <div class="field">
+              <label>Risk level</label>
+              <select id="risk">
+                <option>Low</option>
+                <option selected>Medium</option>
+                <option>High</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Target service</label>
+              <select id="svc">
+                <option>API Gateway</option>
+                <option>Billing Worker</option>
+                <option>SSO</option>
+                <option>Notifications</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Planned window</label>
+              <input id="window" placeholder="e.g. 2026-02-10 01:00–02:00 UTC" />
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label>Description</label>
+              <textarea id="desc" placeholder="Describe the change, rollback plan, and validation steps..."></textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="card pad" style="margin-top: 14px; height: 520px;">
+          <div style="font-weight:850;">Extra scroll area</div>
+          <div style="color:var(--muted); font-size: 13px; margin-top:6px;">
+            This is deliberately tall. Scroll around and make sure the Help Agent behaves like it would inside an ERP.
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Drawer: Create Request -->
+  <div class="drawer" id="drawer" aria-hidden="true">
+    <header>
+      <div style="font-weight:850;">Create internal request</div>
+      <button class="btn" id="closeDrawerBtn">Close</button>
+    </header>
+    <div class="body">
+      <div class="field">
+        <label>Request type</label>
+        <select id="reqType">
+          <option>Access request</option>
+          <option>Procurement</option>
+          <option>IT support</option>
+          <option>Security review</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Priority</label>
+        <select id="prio">
+          <option>Normal</option>
+          <option>High</option>
+          <option>Urgent</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Summary</label>
+        <input id="summary" placeholder="Short description..." />
+      </div>
+      <div class="field">
+        <label>Details</label>
+        <textarea id="details" placeholder="Include context, links, and expected outcome..."></textarea>
+      </div>
+      <div style="display:flex; gap:10px; margin-top: 10px;">
+        <button class="btn primary" id="createBtn">Create</button>
+        <button class="btn" id="fillBtn">Auto-fill sample</button>
+      </div>
+      <div style="margin-top: 12px; color:var(--muted); font-size: 12px; line-height: 1.35;">
+        Pro tip: open this drawer, then open an incident modal, then interact with the agent.
+        If anything overlaps weirdly, you’ve discovered the real-world embed pain points. 🙂
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Row details -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="panel">
+      <header>
+        <div>
+          <div style="font-weight:850;" id="mTitle">Details</div>
+          <div style="color:var(--muted); font-size: 13px;" id="mSub">—</div>
+        </div>
+        <button class="btn" id="closeModalBtn">Close</button>
+      </header>
+      <div class="body" id="mBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Saved.</div>
+
+  <script>
+    // Mock data (ERP-ish)
+    const rows = [
+      { id: "INC-1042", type: "Incident", summary: "Billing retries spiking after deploy", service: "Billing Worker", status: "Degraded", owner: "oncall-billing" },
+      { id: "REQ-8831", type: "Access", summary: "Grant repo access: infra/edge-proxy", service: "SSO", status: "Pending", owner: "secops" },
+      { id: "INC-1039", type: "Incident", summary: "Intermittent 502s from API Gateway", service: "API Gateway", status: "Investigating", owner: "oncall-platform" },
+      { id: "REQ-8820", type: "IT", summary: "New laptop for contractor (M3 / 16GB)", service: "IT Support", status: "Approved", owner: "it-helpdesk" },
+      { id: "REQ-8814", type: "Security", summary: "Review OAuth scopes for Partner X integration", service: "Security", status: "Pending", owner: "appsec" },
+      { id: "REQ-8809", type: "Procurement", summary: "Renew Datadog seats (20) for Q2", service: "Finance", status: "In Review", owner: "finops" },
+    ];
+
+    const tbody = document.getElementById("tbody");
+    const modal = document.getElementById("modal");
+    const mTitle = document.getElementById("mTitle");
+    const mSub = document.getElementById("mSub");
+    const mBody = document.getElementById("mBody");
+    const toast = document.getElementById("toast");
+
+    function dotClass(status){
+      const s = status.toLowerCase();
+      if (s.includes("approved") || s.includes("healthy")) return "good";
+      if (s.includes("degraded") || s.includes("pending") || s.includes("review") || s.includes("investig")) return "";
+      return "bad";
+    }
+
+    function render(filter=""){
+      const q = filter.trim().toLowerCase();
+      tbody.innerHTML = "";
+      const filtered = rows.filter(r => !q || Object.values(r).some(v => String(v).toLowerCase().includes(q)));
+
+      document.getElementById("kpiIncidents").textContent =
+        filtered.filter(r => r.type === "Incident" && !r.status.toLowerCase().includes("approved")).length;
+
+      filtered.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.style.cursor = "pointer";
+        tr.innerHTML = `
+          <td style="font-weight:800;">${r.id}</td>
+          <td>${r.type}</td>
+          <td>${r.summary}</td>
+          <td>${r.service}</td>
+          <td><span class="status"><span class="dot ${dotClass(r.status)}"></span>${r.status}</span></td>
+          <td>${r.owner}</td>
+        `;
+        tr.addEventListener("click", () => openModal(r));
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openModal(r){
+      mTitle.textContent = `${r.id} — ${r.type}`;
+      mSub.textContent = `${r.service} • Owner: ${r.owner}`;
+      mBody.innerHTML = `
+        <div class="two">
+          <div class="card pad" style="background: color-mix(in srgb, var(--panel2) 82%, transparent);">
+            <div style="font-weight:850;">Summary</div>
+            <div style="margin-top:6px; color:var(--muted); line-height:1.35;">${r.summary}</div>
+          </div>
+          <div class="card pad" style="background: color-mix(in srgb, var(--panel2) 82%, transparent);">
+            <div style="font-weight:850;">Status</div>
+            <div style="margin-top:6px;">
+              <span class="status"><span class="dot ${dotClass(r.status)}"></span>${r.status}</span>
+            </div>
+            <div style="margin-top:10px; color:var(--muted); font-size: 13px; line-height:1.35;">
+              Try the Help Agent: ask “What does ${r.status} mean?” or “How do we handle ${r.type.toLowerCase()} workflow?”
+            </div>
+          </div>
+        </div>
+
+        <div class="card pad" style="margin-top:12px; background: color-mix(in srgb, var(--panel2) 82%, transparent);">
+          <div style="font-weight:850;">Timeline</div>
+          <ul style="margin:10px 0 0; color:var(--muted); line-height:1.6;">
+            <li>Detected by monitoring — alert routed to ${r.owner}</li>
+            <li>Initial triage — tagged service: ${r.service}</li>
+            <li>Next step — link runbook & add mitigation notes</li>
+          </ul>
+        </div>
+      `;
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden","false");
+    }
+
+    function closeModal(){
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden","true");
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => render(e.target.value));
+
+    // Drawer logic
+    const drawer = document.getElementById("drawer");
+    const openDrawerBtn = document.getElementById("openDrawerBtn");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+    function openDrawer(){ drawer.classList.add("open"); drawer.setAttribute("aria-hidden","false"); }
+    function closeDrawer(){ drawer.classList.remove("open"); drawer.setAttribute("aria-hidden","true"); }
+    openDrawerBtn.addEventListener("click", openDrawer);
+    closeDrawerBtn.addEventListener("click", closeDrawer);
+
+    document.getElementById("fillBtn").addEventListener("click", () => {
+      document.getElementById("reqType").value = "Access request";
+      document.getElementById("prio").value = "High";
+      document.getElementById("summary").value = "Need access to staging logs (read-only) for incident triage";
+      document.getElementById("details").value =
+        "Context: Investigating intermittent 502s.\nRequested: read-only access to log explorer + oncall dashboard.\nDuration: 7 days.\nApprover: platform lead.";
+      showToast("Filled sample request.");
+    });
+
+    document.getElementById("createBtn").addEventListener("click", () => {
+      closeDrawer();
+      showToast("Request created (demo).");
+    });
+
+    document.getElementById("submitFakeBtn").addEventListener("click", () => {
+      showToast("Change request submitted (demo).");
+    });
+
+    // Quick action buttons -> open drawer with prefilled content
+    function quick(summary, details){
+      openDrawer();
+      document.getElementById("reqType").value = "IT support";
+      document.getElementById("prio").value = "Normal";
+      document.getElementById("summary").value = summary;
+      document.getElementById("details").value = details;
+      showToast("Draft prepared.");
+    }
+    document.getElementById("qaVpn").addEventListener("click", () =>
+      quick("VPN / SSO login issue", "Symptoms: login loop / MFA failure.\nSteps tried: cleared cache, re-enrolled MFA.\nImpact: cannot access internal tools.")
+    );
+    document.getElementById("qaLaptop").addEventListener("click", () =>
+      quick("Laptop request", "Need: MacBook Pro 14\" (16GB+).\nReason: onboarding / replacement.\nShip to: office IT desk.")
+    );
+    document.getElementById("qaAccess").addEventListener("click", () =>
+      quick("Tool/repo access request", "Tool: GitHub org / staging environment.\nRole: contributor.\nReason: project work.\nApprover: team lead.")
+    );
+
+    // Theme toggle
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      const b = document.body;
+      b.dataset.theme = (b.dataset.theme === "light") ? "dark" : "light";
+      showToast(`Theme: ${b.dataset.theme}`);
+    });
+
+    // Help hint button (no direct control of the widget assumed)
+    document.getElementById("openHelpHintBtn").addEventListener("click", () => {
+      showToast("Help Agent is embedded bottom-right. Try asking about incident statuses or workflows.");
+    });
+
+    function showToast(msg){
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    // Sidebar nav (visual only)
+    document.getElementById("nav").addEventListener("click", (e) => {
+      const a = e.target.closest("a");
+      if (!a) return;
+      e.preventDefault();
+      [...document.querySelectorAll("#nav a")].forEach(x => x.classList.remove("active"));
+      a.classList.add("active");
+      showToast(`Switched to: ${a.dataset.view}`);
+    });
+
+    // Initial render
+    render();
+  </script>
+
+  <!-- Embed -->
+  <script src="https://builder.stage.ai.nurd.cloud/chatbot.js"></script>
+  <chat-bot
+    agentId="482"
+    userId="ivlfaks5aus24ufstujycusa"
+    channelId="2"
+    url="https://builder.stage.ai.nurd.cloud"
+  ></chat-bot>
+</body>
+</html>
