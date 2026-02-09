@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Employee Portal — Self Service (Demo)</title>
+  <title>Employee Portal — Multi Agent Tabs (Demo)</title>
 
   <style>
     :root{
@@ -16,13 +16,12 @@
       --border:rgba(255,255,255,.10);
       --accent:#6ea8ff;
       --good:#3ddc97;
-      --warn:#ffcf5a;
       --shadow: 0 14px 42px rgba(0,0,0,.35);
       --r:14px;
       --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
     }
     *{ box-sizing:border-box; }
-    html, body { height:100%; }
+    html, body{ height:100%; }
     body{
       margin:0;
       font-family: var(--font);
@@ -54,6 +53,31 @@
       background: linear-gradient(135deg, rgba(110,168,255,.95), rgba(61,220,151,.85));
       box-shadow: var(--shadow);
     }
+
+    .tabs{
+      display:flex;
+      gap:8px;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--panel2) 82%, transparent);
+    }
+    .tab{
+      cursor:pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      user-select:none;
+    }
+    .tab.active{
+      color: var(--text);
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+      background: color-mix(in srgb, var(--accent) 16%, var(--panel2));
+    }
+
     .chip{
       display:inline-flex; align-items:center; gap:8px;
       padding:8px 10px;
@@ -64,27 +88,11 @@
       font-size: 13px;
       white-space: nowrap;
     }
-    .btn{
-      cursor:pointer;
-      border:1px solid var(--border);
-      background: color-mix(in srgb, var(--panel2) 84%, transparent);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 12px;
-      box-shadow: 0 6px 18px rgba(0,0,0,.12);
-      transition: transform .08s ease, border-color .2s ease;
-      user-select:none;
-      font-size: 13px;
-    }
-    .btn:hover{
-      transform: translateY(-1px);
-      border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
-    }
 
     .layout{
       max-width: 1200px;
       margin: 0 auto;
-      padding: 18px 16px 120px; /* keep space for bottom overlays + chat */
+      padding: 18px 16px 120px;
       display:grid;
       grid-template-columns: 280px 1fr;
       gap: 14px;
@@ -124,14 +132,6 @@
       border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
       background: color-mix(in srgb, var(--accent) 16%, var(--panel2));
     }
-    .badge{
-      font-size: 12px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      border:1px solid var(--border);
-      background: color-mix(in srgb, var(--panel2) 82%, transparent);
-      color: var(--text);
-    }
 
     .main{ display:grid; gap: 14px; }
     .card{
@@ -150,98 +150,6 @@
     .hero h1{ margin:0 0 6px; font-size: 22px; }
     .hero p{ margin:0; color: var(--muted); line-height: 1.35; }
 
-    .search{
-      margin-top: 12px;
-      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
-    }
-    .searchbox{
-      flex:1; min-width: 260px;
-      display:flex; align-items:center; gap:10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: color-mix(in srgb, var(--panel2) 82%, transparent);
-    }
-    .searchbox input{
-      width:100%;
-      background: transparent;
-      border:0;
-      outline:none;
-      color: var(--text);
-      font-size: 14px;
-    }
-
-    .grid2{
-      display:grid;
-      grid-template-columns: 1.05fr .95fr;
-      gap: 14px;
-    }
-
-    .kpis{
-      display:grid;
-      grid-template-columns: repeat(3, minmax(0,1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .kpi{
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: color-mix(in srgb, var(--panel2) 82%, transparent);
-    }
-    .kpi .num{ font-size: 18px; font-weight: 850; }
-    .kpi .lbl{ font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-    .list{ display:grid; gap:10px; margin-top: 10px; }
-    .item{
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: color-mix(in srgb, var(--panel2) 82%, transparent);
-    }
-    .item .t{ font-weight:850; }
-    .item .d{ margin-top:6px; color: var(--muted); font-size: 13px; line-height:1.35; }
-    .pill{
-      display:inline-flex; align-items:center; gap:8px;
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: color-mix(in srgb, var(--panel2) 82%, transparent);
-      color: var(--text);
-      white-space: nowrap;
-    }
-    .dot{ width:8px; height:8px; border-radius:50%; background: var(--warn); }
-    .dot.good{ background: var(--good); }
-
-    /* KB modal */
-    .modal{
-      position: fixed; inset:0;
-      background: rgba(0,0,0,.55);
-      display:none;
-      align-items:center;
-      justify-content:center;
-      padding: 16px;
-      z-index: 70;
-    }
-    .modal.open{ display:flex; }
-    .panel{
-      width: min(860px, 100%);
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: color-mix(in srgb, var(--panel) 96%, transparent);
-      box-shadow: var(--shadow);
-      overflow:hidden;
-    }
-    .panel header{
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      background: color-mix(in srgb, var(--panel2) 88%, transparent);
-      display:flex; justify-content:space-between; align-items:center;
-    }
-    .panel .body{ padding: 14px; color: var(--muted); line-height: 1.45; }
-
-    /* Bottom “Need help?” bar (not tickets, just discovery) */
     .helpbar{
       position: fixed;
       left: 0; right: 0; bottom: 0;
@@ -259,13 +167,31 @@
       justify-content:space-between;
       gap: 12px;
     }
+    .btn{
+      cursor:pointer;
+      border:1px solid var(--border);
+      background: color-mix(in srgb, var(--panel2) 84%, transparent);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.12);
+      transition: transform .08s ease, border-color .2s ease;
+      user-select:none;
+      font-size: 13px;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+    }
+
+    /* Agent mount point (we will inject one <chat-bot> at a time here) */
+    #agentMount{ position: relative; z-index: 50; }
 
     @media (max-width: 980px){
       .layout{ grid-template-columns: 1fr; }
       .sidebar{ position:relative; top:auto; height:auto; }
-      .grid2{ grid-template-columns: 1fr; }
-      .kpis{ grid-template-columns: 1fr; }
       .chip{ display:none; }
+      .topbar-inner{ flex-wrap:wrap; justify-content:flex-start; }
     }
   </style>
 </head>
@@ -276,12 +202,16 @@
       <div class="brand">
         <div class="logo"></div>
         Employee Portal
-        <span class="badge">Internal</span>
       </div>
-      <div style="display:flex; align-items:center; gap:10px;">
-        <span class="chip">Role: <strong style="color:var(--text)">Branch Associate</strong></span>
-        <span class="chip">Org: <strong style="color:var(--text)">Retail Banking</strong></span>
-        <button class="btn" id="openKbBtn">Policies</button>
+
+      <div class="tabs" role="tablist" aria-label="Agent tabs">
+        <button class="tab active" id="tab-servicedesk" role="tab" aria-selected="true">ServiceDesk V2</button>
+        <button class="tab" id="tab-odoo" role="tab" aria-selected="false">Odoo</button>
+      </div>
+
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span class="chip" id="activeAgentChip">Active assistant: <strong style="color:var(--text)">ServiceDesk V2</strong></span>
+        <button class="btn" id="helpHint">Where is chat?</button>
       </div>
     </div>
   </div>
@@ -290,229 +220,129 @@
     <aside class="sidebar">
       <div class="section-title">Menu</div>
       <nav class="nav" id="nav">
-        <a href="#" class="active" data-view="home">Home <span class="badge">New</span></a>
-        <a href="#" data-view="hr">HR self-service <span class="badge">4</span></a>
-        <a href="#" data-view="pay">Payroll <span class="badge">2</span></a>
-        <a href="#" data-view="benefits">Benefits <span class="badge">!</span></a>
-        <a href="#" data-view="training">Training <span class="badge">7</span></a>
-        <a href="#" data-view="tools">Tools <span class="badge">3</span></a>
+        <a href="#" class="active">Home</a>
+        <a href="#">HR Self-service</a>
+        <a href="#">Payroll</a>
+        <a href="#">Benefits</a>
+        <a href="#">Training</a>
+        <a href="#">Tools</a>
       </nav>
 
-      <div class="section-title">Shortcuts</div>
-      <div class="list" style="margin:0; padding: 0 6px 8px;">
-        <div class="item">
-          <div class="t">Request PTO</div>
-          <div class="d">Open leave calendar and submit a request.</div>
-        </div>
-        <div class="item">
-          <div class="t">Update personal info</div>
-          <div class="d">Address, phone, emergency contact.</div>
-        </div>
-        <div class="item">
-          <div class="t">Compliance training</div>
-          <div class="d">Mandatory annual modules.</div>
-        </div>
-      </div>
-
-      <div class="section-title">When you need help</div>
+      <div class="section-title">Note</div>
       <div style="padding:0 8px 8px; color:var(--muted); font-size:13px; line-height:1.35;">
-        Use the Help Agent in the bottom-right for any issues (VPN, password, access, account setup).
-        The agent will route your request to your existing ticketing system automatically.
+        This portal is intentionally “not IT”. Employees do normal work here, and only use the bottom-right assistant when they need help.
+        Use the tabs on top to switch between the ServiceDesk V2 agent and the Odoo agent.
       </div>
     </aside>
 
     <main class="main">
       <section class="card hero">
         <h1>Welcome back</h1>
-        <p>This is a general employee portal. Do your HR tasks here. If anything breaks (VPN, password, access), chat with the Help Agent in the bottom-right.</p>
-
-        <div class="search">
-          <div class="searchbox">
-            🔎 <input id="search" placeholder="Search policies, forms, or announcements..." />
-          </div>
-          <button class="btn" id="helpHintBtn">Where’s the help?</button>
-        </div>
-
-        <div class="kpis">
-          <div class="kpi">
-            <div class="num">12</div>
-            <div class="lbl">PTO days remaining</div>
-          </div>
-          <div class="kpi">
-            <div class="num">2</div>
-            <div class="lbl">Tasks pending</div>
-          </div>
-          <div class="kpi">
-            <div class="num">99.8%</div>
-            <div class="lbl">Portal uptime (demo)</div>
-          </div>
-        </div>
+        <p>General internal portal demo. When you need assistance, use the bottom-right chat. The active assistant depends on the selected tab above.</p>
       </section>
 
-      <div class="grid2">
-        <section class="card pad">
-          <h2>Today</h2>
-          <div class="muted">Announcements and quick links employees actually click.</div>
-
-          <div class="list">
-            <div class="item">
-              <div class="t">Branch system maintenance</div>
-              <div class="d">Scheduled maintenance tonight 01:00–02:00. Some internal tools may be slow.</div>
-              <div style="margin-top:10px;">
-                <span class="pill"><span class="dot"></span> Info</span>
-              </div>
-            </div>
-
-            <div class="item">
-              <div class="t">New HR policy: hybrid work</div>
-              <div class="d">Updated guidelines for hybrid schedules and office presence.</div>
-              <div style="margin-top:10px;">
-                <span class="pill"><span class="dot good"></span> Updated</span>
-              </div>
-            </div>
-
-            <div class="item">
-              <div class="t">Security reminder</div>
-              <div class="d">Never share OTP/MFA codes. If you suspect phishing, use the Help Agent to report it.</div>
-              <div style="margin-top:10px;">
-                <span class="pill"><span class="dot"></span> Security</span>
-              </div>
-            </div>
+      <section class="card pad" style="height: 650px;">
+        <h2 style="margin:0 0 6px;">Some real-looking content</h2>
+        <div style="color:var(--muted); line-height:1.45;">
+          Scroll, click around, and switch tabs while the assistant is open. This page exists to test real embed behavior
+          (overlay, z-index, scroll lock, multiple assistants on one page).
+        </div>
+        <div style="margin-top:12px; display:grid; gap:10px;">
+          <div class="card pad" style="background: color-mix(in srgb, var(--panel2) 82%, transparent);">
+            <div style="font-weight:850;">HR announcement</div>
+            <div style="color:var(--muted); margin-top:6px;">Updated hybrid policy guidelines are now available.</div>
           </div>
-        </section>
-
-        <aside class="card pad">
-          <h2>Self-service</h2>
-          <div class="muted">These are “business tasks” — not IT tickets.</div>
-
-          <div class="list">
-            <div class="item">
-              <div class="t">Payslips</div>
-              <div class="d">View or download monthly payslips and tax forms.</div>
-              <div style="margin-top:10px;"><button class="btn">Open</button></div>
-            </div>
-            <div class="item">
-              <div class="t">Leave calendar</div>
-              <div class="d">Request time off and see approvals.</div>
-              <div style="margin-top:10px;"><button class="btn">Open</button></div>
-            </div>
-            <div class="item">
-              <div class="t">Training</div>
-              <div class="d">Mandatory compliance and role training modules.</div>
-              <div style="margin-top:10px;"><button class="btn">Open</button></div>
-            </div>
+          <div class="card pad" style="background: color-mix(in srgb, var(--panel2) 82%, transparent);">
+            <div style="font-weight:850;">Finance reminder</div>
+            <div style="color:var(--muted); margin-top:6px;">Expense reports due by Friday 17:00.</div>
           </div>
-
-          <div style="margin-top:12px; color:var(--muted); font-size:12px; line-height:1.35;">
-            If you hit an IT problem while using these tools, the Help Agent is your fast lane.
-            Example: “I can’t log into O365” / “VPN disconnected” / “Need access to app X”.
+          <div class="card pad" style="background: color-mix(in srgb, var(--panel2) 82%, transparent);">
+            <div style="font-weight:850;">Tools</div>
+            <div style="color:var(--muted); margin-top:6px;">Odoo is used for internal operations; ServiceDesk V2 for support workflows.</div>
           </div>
-        </aside>
-      </div>
-
-      <section class="card pad" style="height: 520px;">
-        <h2>Extra scroll area</h2>
-        <div class="muted">Deliberately tall section to test overlay + scroll with the embedded agent.</div>
-        <div class="list">
-          <div class="item"><div class="t">Placeholder content</div><div class="d">Scroll and open the agent to verify it behaves inside a normal employee portal.</div></div>
-          <div class="item"><div class="t">Another block</div><div class="d">This is only here so you can see how the widget floats with sticky bars and long pages.</div></div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- KB Modal -->
-  <div class="modal" id="modal" aria-hidden="true">
-    <div class="panel">
-      <header>
-        <div>
-          <div style="font-weight:850;">Policies & Knowledge</div>
-          <div style="color:var(--muted); font-size:13px;">Demo content. IT help is via the embedded agent.</div>
-        </div>
-        <button class="btn" id="closeModal">Close</button>
-      </header>
-      <div class="body">
-        <p><strong style="color:var(--text)">Common topics</strong></p>
-        <ul>
-          <li>Hybrid work policy</li>
-          <li>Expense reimbursement</li>
-          <li>Security & phishing</li>
-          <li>Employee onboarding</li>
-        </ul>
-        <p style="margin-top:12px;">
-          If your issue is technical (VPN, password reset, access), use the Help Agent in the bottom-right.
-          The agent will forward details to your existing ticket system.
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Bottom bar: discoverability only (not tickets) -->
   <div class="helpbar">
     <div class="helpbar-inner">
       <div style="display:flex; gap:10px; align-items:center;">
-        <span class="pill"><span class="dot good"></span> Help Agent available</span>
-        <span class="muted" style="font-size:13px;">For IT issues, open chat in the bottom-right.</span>
+        <span class="chip" style="color:var(--text)">Help is in the bottom-right</span>
+        <span style="color:var(--muted); font-size:13px;">Switch assistant with the top tabs.</span>
       </div>
       <div style="display:flex; gap:10px;">
-        <button class="btn" id="examplePrompts">Show example prompts</button>
-        <button class="btn" id="helpHintBtn2">I can’t find chat</button>
+        <button class="btn" id="switchToSD">Use ServiceDesk agent</button>
+        <button class="btn" id="switchToOdoo">Use Odoo agent</button>
       </div>
     </div>
   </div>
 
-  <script>
-    const nav = document.getElementById("nav");
-    nav.addEventListener("click", (e) => {
-      const a = e.target.closest("a");
-      if (!a) return;
-      e.preventDefault();
-      [...nav.querySelectorAll("a")].forEach(x => x.classList.remove("active"));
-      a.classList.add("active");
-    });
+  <!-- Agent host: we mount exactly ONE <chat-bot> here at a time -->
+  <div id="agentMount"></div>
 
-    const modal = document.getElementById("modal");
-    document.getElementById("openKbBtn").addEventListener("click", () => {
-      modal.classList.add("open");
-      modal.setAttribute("aria-hidden","false");
-    });
-    document.getElementById("closeModal").addEventListener("click", () => {
-      modal.classList.remove("open");
-      modal.setAttribute("aria-hidden","true");
-    });
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) {
-        modal.classList.remove("open");
-        modal.setAttribute("aria-hidden","true");
-      }
-    });
-
-    function alertMsg(msg){ window.alert(msg); }
-
-    document.getElementById("helpHintBtn").addEventListener("click", () => {
-      alertMsg("Look at the bottom-right corner. The Help Agent widget lives there. Use it for VPN / password / access / account issues.");
-    });
-    document.getElementById("helpHintBtn2").addEventListener("click", () => {
-      alertMsg("If you don't see chat: check browser blockers, third-party cookies, and that chatbot.js loads without 403/CORS errors.");
-    });
-    document.getElementById("examplePrompts").addEventListener("click", () => {
-      alertMsg(
-        "Try these in the Help Agent:\n" +
-        "• 'My VPN is not working, I can’t access internal apps.'\n" +
-        "• 'I forgot my password / account is locked.'\n" +
-        "• 'Create an O365 account for a new employee.'\n" +
-        "• 'I need access to application X for my role.'"
-      );
-    });
-  </script>
-
-  <!-- Embed -->
+  <!-- Load widget script once -->
   <script src="https://builder.stage.ai.nurd.cloud/chatbot.js"></script>
-  <chat-bot
-    agentId="482"
-    userId="ivlfaks5aus24ufstujycusa"
-    channelId="2"
-    url="https://builder.stage.ai.nurd.cloud"
-  ></chat-bot>
+
+  <script>
+    // Same userId/channel/url, different agentId
+    const COMMON = {
+      userId: "ivlfaks5aus24ufstujycusa",
+      channelId: "2",
+      url: "https://builder.stage.ai.nurd.cloud",
+    };
+
+    const AGENTS = {
+      servicedesk: { agentId: "482", label: "ServiceDesk V2" },
+      odoo:       { agentId: "515", label: "Odoo" }
+    };
+
+    const mount = document.getElementById("agentMount");
+    const chip  = document.getElementById("activeAgentChip");
+
+    const tabSD   = document.getElementById("tab-servicedesk");
+    const tabOdoo = document.getElementById("tab-odoo");
+
+    function setTabActive(which){
+      const isSD = which === "servicedesk";
+      tabSD.classList.toggle("active", isSD);
+      tabOdoo.classList.toggle("active", !isSD);
+      tabSD.setAttribute("aria-selected", String(isSD));
+      tabOdoo.setAttribute("aria-selected", String(!isSD));
+      chip.innerHTML = `Active assistant: <strong style="color:var(--text)">${AGENTS[which].label}</strong>`;
+    }
+
+    function mountAgent(which){
+      // Remove any existing agent to avoid double launchers or double init
+      mount.innerHTML = "";
+
+      const cfg = AGENTS[which];
+
+      const el = document.createElement("chat-bot");
+      el.setAttribute("agentId", cfg.agentId);
+      el.setAttribute("userId", COMMON.userId);
+      el.setAttribute("channelId", COMMON.channelId);
+      el.setAttribute("url", COMMON.url);
+
+      mount.appendChild(el);
+      setTabActive(which);
+    }
+
+    // Tab handlers
+    tabSD.addEventListener("click", () => mountAgent("servicedesk"));
+    tabOdoo.addEventListener("click", () => mountAgent("odoo"));
+
+    // Bottom buttons (same behavior)
+    document.getElementById("switchToSD").addEventListener("click", () => mountAgent("servicedesk"));
+    document.getElementById("switchToOdoo").addEventListener("click", () => mountAgent("odoo"));
+
+    // Help hint
+    document.getElementById("helpHint").addEventListener("click", () => {
+      alert("Chat is in the bottom-right. Use the top tabs to switch between ServiceDesk V2 and Odoo assistants.");
+    });
+
+    // Default: ServiceDesk V2 agent
+    mountAgent("servicedesk");
+  </script>
 </body>
 </html>
